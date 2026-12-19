@@ -215,12 +215,13 @@ test('no page or manifest text promises that the flow preview enforces anything'
   for (const text of texts) assert.doesNotMatch(text, /nothing starts before|before anything starts|Permissions are unchanged|до запуска ничего|Права не меняются/u);
 });
 
-test('Russian names: every card action has title.ru, and Russian text names the plugin as it is shown (Ассистент CanvasTTY)', (t) => {
+test('Russian settings instructions match the name displayed by this host', (t) => {
   const manifest = JSON.parse(readFileSync(join(root, 'canvastty.plugin.json'), 'utf8'));
   // A manifest for CanvasTTY 1.8.x leaves out name.ru/label.ru/title.ru: that core refuses them as unknown fields.
   if (manifest['name.ru'] === undefined) {
-    assert.match(manifest['description.ru'], /Плагины → Ассистент CanvasTTY → Настройки/u);
-    t.skip('manifest without localized titles (for CanvasTTY 1.8.x)');
+    // 2.0 displays the English manifest name in the Russian settings path.
+    assert.equal(manifest.name, 'CanvasTTY Assistant (Dev)');
+    assert.ok(manifest['description.ru'].includes(`Плагины → ${manifest.name} → Настройки`));
     return;
   }
   const actions = manifest.services.flatMap(service => service.cardActions ?? []);

@@ -208,6 +208,7 @@ function fakeTerminals(pipeline, contributors) {
   return {
     add(session, options, modelSetBy) { sessions.set(session.id, { ...session, startedAt: n++, options, modelSetBy }); },
     last: () => last,
+    lastPromptDelivery: () => undefined,
     remove: id => { sessions.delete(id); },
     getMetadata: id => sessions.has(id) ? meta(sessions.get(id)) : null,
     listMetadata: () => [...sessions.values()].map(meta),

@@ -1,6 +1,11 @@
 # Changelog
 
-## Next
+## 0.2.1
+
+- Target CanvasTTY 2.0.0, declare the CanvasTTY platform and document installation and integration checks.
+- This package exposes 14 tools. Main agent, plugin-started orchestrators, shared account data, usage reads and scoped launch policies require a custom host. Start orchestrators manually.
+
+## Earlier development notes
 
 - **Main agent («Главный агент»)** (Phase 0, plugins only): one card you talk to, started by the Assistant on the strongest route Jev picks (Claude Code, Codex, Qwen Code or OpenCode, flat-rate first) in `~/CanvasTTY/main-agent`; it hands tasks to the folders you list on the Assistant page (never a path from the model) through `projects_list`, `project_start`, `project_status`, `project_message`, `project_stop` and `project_result` (own-cards tools where CanvasTTY has them, else one `projects` tool with an action; caller checked by full session id), each as a project agent (a top-level orchestrator on a Jev route) that answers with `report_to_main`. At most 4 projects at once (a setting); reports are untrusted and quoted; status lines (state · CLI · account · model · quota, reset) are typed in only while the main agent is idle and quiet, batched, behind a switch (on). HOME tile *Main agent* and a launcher entry (C5), a setup checklist with Settings paths (and CanvasTTY's `grants.request` where it exists), and the account and quota left per card in the agent tree.
 - **Auto (Jev) on your plan accounts from Accounts, without their keys** (CanvasTTY with brokered requests; feature-detected, an older CanvasTTY lists none and nothing changes): a new upstream kind, *Account in another extension*, added from the Decision models page's *Accounts from other extensions* once you allow Assistant on the account in CanvasTTY. Its turns go through CanvasTTY (`accounts.request`), which adds the key; the router streams them back, fails over and cools down exactly as for a direct upstream (a used-up plan or the local rate limit is a 429, a missing grant a 403), and a flat-rate plan costs nothing per token in the caps. OpenRouter is never one. New permission: `accounts:broker`. This is what lets a person-started OpenCode card on Auto run when the only model keys live in Accounts.
@@ -98,9 +103,7 @@ Runs on CanvasTTY 1.8 with the host APIs it has; nothing in the core is specific
 - In Russian the card menu shows План по сценарию…, Доска задач and Отчёт (`title.ru` on each card action). A core that does not accept `title.ru` on card actions (before the localized card action titles) rejects the manifest.
 - The settings page puts a row's control under its description when the row is too narrow for both, for example at a UI scale of 1.25.
 
-## Unreleased
-
-Requires the CanvasTTY core with plugin API v2 and the `profile`/`canAsk` decide fields: the upcoming release after 1.7.0.
+## Earlier development notes
 
 ### What you'll notice
 

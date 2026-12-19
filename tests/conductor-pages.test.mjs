@@ -144,3 +144,12 @@ test('HOME widget: start or show, one line per project; a click shows the card t
   await settle();
   assert.deepEqual(focused, ['kid-1', 'main-1']);
 });
+
+test('CanvasTTY 2.0: no main agent or automatic orchestrator launch controls', async () => {
+  const state = view({ checklist: { ready: false, items: [{ id: 'orchestrators', state: 'unsupported' }] } });
+  const ui = page('settings/harness.js', { 'harness.settings': harness, 'autopilot.entry': { folders: [], servers: false }, 'conductor.state': state }, async () => null);
+  await settle();
+  ui.context('en');
+  assert.ok(!ui.app.text().includes(CONDUCTOR_TEXT.en.start));
+  assert.ok(!ui.app.all().some(node => node.name === 'autoTask'));
+});

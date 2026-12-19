@@ -400,7 +400,7 @@ function spawner(spawned) {
   };
 }
 
-test('core: the main agent and its project agents are plugin-started orchestrators in the right folders; push reaches it only when idle', { skip: !core && 'set CANVASTTY_REPO to a CanvasTTY checkout' }, async t => {
+test('core: only hosts supporting plugin-owned orchestrators can start the main agent', { skip: !core && 'set CANVASTTY_REPO to a CanvasTTY checkout' }, async t => {
   const { LaunchPipeline } = await import(join(core, 'src/main/services/LaunchPipeline.ts'));
   const { validatePluginManifest } = await import(join(core, 'src/main/services/PluginManager.ts'));
   const { TerminalManager } = await import(join(core, 'src/main/services/TerminalManager.ts'));
@@ -410,9 +410,7 @@ test('core: the main agent and its project agents are plugin-started orchestrato
   const checked = validatePluginManifest(accepted.manifest);
   const launch = checked.services[0].launch;
   const names = checked.services[0].tools.map(tool => tool.name);
-  // Own-cards tools where the core has them (C4), else the combined `projects` within the 16 every card shares.
-  assert.ok(accepted.ownCards ? names.includes('project_start') && !names.includes('projects') : names.includes('projects') && !names.includes('project_start'), names.join());
-  assert.ok(names.includes('report_to_main'));
+  const canLaunchMain = names.includes('report_to_main');
   const consent = { allowed: false };
   let sessions = null, assistant = null;
   const outcomes = [];
@@ -450,6 +448,16 @@ test('core: the main agent and its project agents are plugin-started orchestrato
   const waitFor = async (predicate, ms = 5_000) => { const end = Date.now() + ms; while (Date.now() < end) { const value = await predicate(); if (value) return value; await new Promise(resolve => setTimeout(resolve, 10)); } throw new Error('Condition was not met in time.'); };
   const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
+  if (!canLaunchMain) {
+    // The release host cannot create orchestrators. No fallback to a plain agent, even with consent.
+    consent.allowed = true;
+    assert.equal((await assistant.conductor.start()).code, 'core');
+    assert.equal((await assistant.setupChecklist()).items.find(item => item.id === 'orchestrators').state, 'unsupported');
+    assert.equal(terminals.list().length, 0);
+    assert.equal(spawned.length, 0);
+    return;
+  }
+  assert.ok(accepted.ownCards ? names.includes('project_start') && !names.includes('projects') : names.includes('projects') && !names.includes('project_start'), names.join());
   // Without the person's "May start orchestrators": nothing starts, the checklist says so.
   assert.equal((await assistant.conductor.start()).code, 'consent');
   assert.equal(terminals.list().length, 0);

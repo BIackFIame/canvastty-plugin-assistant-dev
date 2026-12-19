@@ -9,7 +9,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import test from 'node:test';
-import { manifestForCore } from './helpers/core-manifest.mjs';
 import { startFakeOllama } from './helpers/fake-ollama.mjs';
 
 const root = new URL('../', import.meta.url).pathname;
@@ -34,29 +33,14 @@ test('the manifest\'s coreFiles match the package bytes, and the service and pag
 
 test('the manifest passes CanvasTTY\'s own validator (when CANVASTTY_REPO points at a checkout)', { skip: !process.env.CANVASTTY_REPO }, async () => {
   const { validatePluginManifest } = await import(join(process.env.CANVASTTY_REPO, 'src/main/services/PluginManager.ts'));
-  const { manifest: accepted, localized, policy, ownCards } = manifestForCore(validatePluginManifest, manifest);
-  const checked = validatePluginManifest(accepted);
+  const checked = validatePluginManifest(manifest);
   assert.deepEqual(checked.services[0].decide, { events: ['pre-tool'], timeoutMs: 45_000 });
-  // Only the scoped policy (own trees: never a launch the person starts); a core without it gets none at all.
-  assert.deepEqual(manifest.services[0].launch.policy, { scope: 'own-trees' });
-  if (policy) assert.notEqual(checked.services[0].launch.policy, true, 'never unscoped');
-  else assert.equal(checked.services[0].launch.policy, undefined, 'a core without the scoped form: no policy, phase-1 checks');
+  assert.equal(checked.services[0].launch.policy, undefined);
   assert.equal(checked.services[0].launch.delegable, true);
-  assert.deepEqual(checked.services[0].tools.map(tool => tool.name), ['recommend', 'review_status', 'route', 'pick_route', 'route_outcome', 'autopilot_plan', 'start_leaf', 'leaf_status', 'flows_list', 'flow_plan', 'flow_status', 'task_add', 'task_update', 'task_list',
-    ...(ownCards ? ['projects_list', 'project_start', 'project_status', 'project_message', 'project_stop', 'project_result', 'report_to_main'] : ['projects', 'report_to_main'])]);
-  if (ownCards) {
-    // Own-cards tools (C4): only the cards the Assistant started see them; the 16 every card sees are unchanged.
-    assert.deepEqual(checked.services[0].tools.filter(tool => tool.audience === 'own-cards').map(tool => tool.name), ['projects_list', 'project_start', 'project_status', 'project_message', 'project_stop', 'project_result', 'report_to_main']);
-    assert.equal(checked.services[0].launcherEntry.title, 'Main agent');
-    assert.equal(checked.services[0].launcherEntry['title.ru'], 'Главный агент');
-  } else {
-    // A core without them: the main agent's six project actions are one tool within the 16 every card shares.
-    assert.equal(checked.services[0].tools.length, 16);
-    assert.equal(checked.services[0].launcherEntry, undefined);
-  }
-  assert.deepEqual(checked.contributions.filter(entry => entry.kind === 'home-widget').map(entry => [entry.id, entry.entry]), [['conductor', 'apps/main.html']]);
+  assert.deepEqual(checked.services[0].tools.map(tool => tool.name), ['recommend', 'review_status', 'route', 'pick_route', 'route_outcome', 'autopilot_plan', 'start_leaf', 'leaf_status', 'flows_list', 'flow_plan', 'flow_status', 'task_add', 'task_update', 'task_list']);
+  assert.equal(checked.services[0].launcherEntry, undefined);
+  assert.ok(!checked.contributions.some(entry => entry.id === 'conductor'));
   assert.deepEqual(checked.services[0].cardActions.map(action => action.id), ['flow-preview', 'task-board', 'report', 'agent-tree']);
-  if (localized && manifest['name.ru'] !== undefined) assert.deepEqual(checked.services[0].cardActions.map(action => action['title.ru']), ['План по сценарию…', 'Доска задач', 'Отчёт', 'Дерево агентов'], 'the core keeps the Russian card action titles (needs localized card action titles)');
   assert.equal(checked.settingsContribution, 'settings');
 });
 

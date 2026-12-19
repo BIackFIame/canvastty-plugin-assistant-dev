@@ -24,7 +24,9 @@ for (const [entry, outfile] of [["src/ui/harnessSettings.ts", "settings/harness.
 }
 
 const manifestPath = join(root, "canvastty.plugin.json");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+// Keep capabilities for custom cores in the source template. The published package targets CanvasTTY 2.0.
+const source = JSON.parse(readFileSync(join(root, "scripts/experimental.json"), "utf8"));
+const manifest = process.argv.includes("--experimental") ? source : forRelease(source);
 const stamp = (file) => {
   const bytes = readFileSync(join(root, file.path));
   return { path: file.path, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
@@ -32,3 +34,22 @@ const stamp = (file) => {
 manifest.coreFiles = manifest.coreFiles.map(stamp);
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log("built the service and the pages, and stamped canvastty.plugin.json");
+
+function forRelease(source) {
+  // 2.0 can launch ordinary agents only. Do not expose a HOME tile or tools that require a plugin-owned orchestrator.
+  const manifest = source;
+  manifest.contributions = manifest.contributions.filter(item => item.id !== 'conductor');
+  manifest.coreFiles = manifest.coreFiles.filter(item => !['apps/main.js', 'apps/main.html'].includes(item.path));
+  manifest.description = 'Development build for CanvasTTY 2.0. Command review, routing, task boards, flows and session reports. Settings → Plugins → CanvasTTY Assistant (Dev) → Settings.';
+  manifest['description.ru'] = 'Тестовая сборка для CanvasTTY 2.0. Проверка команд, выбор модели, доска задач, сценарии и отчёты. Настройки → Плагины → CanvasTTY Assistant (Dev) → Настройки.';
+  delete manifest.uses;
+  const unsupported = new Set(['providers:read', 'usage:read', 'accounts:broker']);
+  manifest.permissions = manifest.permissions.filter(item => !unsupported.has(item));
+  for (const service of manifest.services) {
+    delete service.launcherEntry;
+    if (service.tools) service.tools = service.tools.filter(tool => tool.audience !== 'own-cards');
+    // Never replace a scoped policy with an unscoped one.
+    if (service.launch) delete service.launch.policy;
+  }
+  return manifest;
+}
