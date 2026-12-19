@@ -25,13 +25,13 @@
   "coreFiles": [
     {
       "path": "README.md",
-      "bytes": 38213,
-      "sha256": "949a69d4b64b2a1b6764995807ffa4da8b8f8adbff008ce4df7110702e28cdac"
+      "bytes": 38777,
+      "sha256": "52b598284eeeaab91afbca1caacd7f0f847486c3b886025ef95abaa114d6a02a"
     },
     {
       "path": "README.ru.md",
-      "bytes": 67058,
-      "sha256": "4c5a35cd2e35a6ac6f8e2d493c793cbbe61a3d62b69cae725a88b3384abe0dcd"
+      "bytes": 67890,
+      "sha256": "d407beabf0458e33f9ae92f0f8b657689e0142562752d9c7dcd1bc64c6f37213"
     },
     {
       "path": "services/assistant.mjs",

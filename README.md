@@ -1,5 +1,7 @@
 # CanvasTTY Assistant
 
+> **Development build.** For regular installation, use the [main repository](https://github.com/BIackFIame/canvastty-plugin-assistant).
+
 > **Requires CanvasTTY 1.8 or later** (plugin API v2: plugin services, launch contributors, decision hooks with the `profile`/`canAsk` fields, plugin tools, session events, card badges and actions). It uses only host APIs CanvasTTY has; nothing in the core is specific to this plugin. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
 
 [English](README.md) · [Русский](README.ru.md)
@@ -327,3 +329,16 @@ CANVASTTY_REPO=/path/to/CanvasTTY npm test   # also: CanvasTTY's validator and a
 
 The end-to-end test needs a CanvasTTY checkout with its `node_modules` and runs with
 `NODE_OPTIONS='--experimental-strip-types --experimental-sqlite'`.
+
+## Verify a checkout
+
+From the repository root with Node.js 24, run the focused check or the full suite.
+
+```sh
+# Check automatic model routing
+node --experimental-strip-types --test tests/auto-router.test.mjs
+
+npm test
+```
+
+After editing source files or either README, run `npm install`, then `npm run build` and repeat `npm test`. The build refreshes file sizes and SHA-256 digests in the [manifest](canvastty.plugin.json).

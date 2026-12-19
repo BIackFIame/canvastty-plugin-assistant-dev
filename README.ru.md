@@ -1,5 +1,7 @@
 # CanvasTTY Assistant — Помощник
 
+> **Тестовая сборка** для разработки. Для обычной установки используйте [основной репозиторий](https://github.com/BIackFIame/canvastty-plugin-assistant).
+
 > **Нужен CanvasTTY 1.8 или новее** (plugin API v2: сервисы плагинов, участие в запуске, решающие хуки с полями `profile`/`canAsk`, инструменты плагинов, события сессий, значки и действия на окнах). Используются только API, которые в CanvasTTY уже есть; в ядре нет ничего специально для этого плагина. В CanvasTTY 1.7.0 и раньше этих точек расширения нет, поэтому установка там не пройдёт проверку манифеста.
 
 [English](README.md) · [Русский](README.ru.md)
@@ -334,3 +336,16 @@ CANVASTTY_REPO=/путь/к/CanvasTTY npm test   # плюс валидатор C
 
 Сквозному тесту нужна копия CanvasTTY с `node_modules`; запускайте с
 `NODE_OPTIONS='--experimental-strip-types --experimental-sqlite'`.
+
+## Проверка из исходников
+
+В корне репозитория с Node.js 24 выполните одну проверку или весь набор тестов.
+
+```sh
+# Автоматический выбор модели
+node --experimental-strip-types --test tests/auto-router.test.mjs
+
+npm test
+```
+
+После правки исходников или README выполните `npm install`, затем `npm run build` и повторите `npm test`. Сборка обновляет размеры файлов и SHA-256 в [манифесте](canvastty.plugin.json).
