@@ -6,7 +6,7 @@
 // Assistant's process is scanned: the key never reaches it. No model, no network beyond loopback, no real secret.
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -90,7 +90,7 @@ async function packageFrom(source, target, validatePluginManifest) {
 }
 
 test('a person-started OpenCode card on Auto (Jev) answers through the person\'s Accounts plan; the key never reaches the Assistant', {
-  skip: (!core || !accountsRepo) && 'set CANVASTTY_REPO (a core with brokered requests) and CANVASTTY_ACCOUNTS (the Accounts plugin, built)'
+  skip: (!core || !accountsRepo || !existsSync(join(core, 'src/main/services/PluginAccountBroker.ts'))) && 'set CANVASTTY_REPO (a core with brokered requests) and CANVASTTY_ACCOUNTS (the Accounts plugin, built)'
 }, async t => {
   const { PluginManager, validatePluginManifest } = await import(join(core, 'src/main/services/PluginManager.ts'));
   const { PluginServiceSupervisor } = await import(join(core, 'src/main/services/PluginServiceSupervisor.ts'));

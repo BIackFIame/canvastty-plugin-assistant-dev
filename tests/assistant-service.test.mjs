@@ -473,7 +473,7 @@ test('launch: the Assistant never refuses a launch (YOLO and isolation are Canva
   }
   assert.equal(host.calls.length, 0, 'nothing is called without a task');
   const { readFileSync } = await import('node:fs');
-  const manifest = JSON.parse(readFileSync(new URL('../canvastty.plugin.json', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(readFileSync(new URL('../scripts/experimental.json', import.meta.url), 'utf8'));
   assert.deepEqual(manifest.services[0].launch.policy, { scope: 'own-trees' }, 'asked only for subagent launches in its own trees, never for a launch the person starts (autopilot-b7b8.test.mjs)');
 });
 

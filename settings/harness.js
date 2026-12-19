@@ -236,8 +236,11 @@
   async function loadConductor() {
     view = await host.service.request(SERVICE, "conductor.state").catch(() => null);
   }
+  function orchestratorsUnavailable() {
+    return view?.checklist.items.some((item) => item.id === "orchestrators" && item.state === "unsupported") ?? false;
+  }
   function conductorSection(locale, rerender, say2) {
-    if (!view) return null;
+    if (!view || orchestratorsUnavailable()) return null;
     const t2 = CONDUCTOR_TEXT[locale];
     const v = view;
     const act = (work) => {
@@ -570,7 +573,7 @@
     });
   }
   function startCard() {
-    if (!entry) return null;
+    if (!entry || orchestratorsUnavailable()) return null;
     const task = el("textarea", { className: "input", name: "autoTask", rows: 3, maxLength: 2e3, placeholder: t.start.taskPlaceholder, value: draft.task });
     task.addEventListener("input", () => {
       draft.task = task.value;

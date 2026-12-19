@@ -14,8 +14,12 @@ export async function loadConductor(): Promise<void> {
   view = await (host.service.request(SERVICE, 'conductor.state') as Promise<ConductorView>).catch(() => null);
 }
 
+export function orchestratorsUnavailable(): boolean {
+  return view?.checklist.items.some(item => item.id === 'orchestrators' && item.state === 'unsupported') ?? false;
+}
+
 export function conductorSection(locale: ConductorLocale, rerender: () => void, say: (message: string, error?: boolean) => void): HTMLElement | null {
-  if (!view) return null;
+  if (!view || orchestratorsUnavailable()) return null;
   const t = CONDUCTOR_TEXT[locale];
   const v = view;
   const act = (work: () => Promise<unknown>): void => {

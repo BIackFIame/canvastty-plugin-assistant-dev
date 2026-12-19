@@ -230,8 +230,8 @@ test('feeds: refusal reasons from error data or the message; an unknown answer s
   assert.equal(await meter.byProviderSince(NOW - 60_000), null);
 });
 
-test('manifest: providers:read, usage:read and the Accounts methods it reads (uses), all stamped', () => {
-  const manifest = JSON.parse(readFileSync(join(root, 'canvastty.plugin.json'), 'utf8'));
+test('manifest: providers:read, usage:read and the Accounts methods it reads (uses) in the experimental build', () => {
+  const manifest = JSON.parse(readFileSync(join(root, 'scripts/experimental.json'), 'utf8'));
   for (const permission of ['providers:read', 'usage:read', 'limits:read', 'sessions:launch', 'sessions:read']) assert.ok(manifest.permissions.includes(permission), permission);
   assert.deepEqual(manifest.uses, [{ plugin: 'canvastty-accounts', method: 'accounts.routes' }, { plugin: 'canvastty-accounts', method: 'accounts.quota' }]);
   assert.deepEqual(manifest.services[0].launch.policy, { scope: 'own-trees' });

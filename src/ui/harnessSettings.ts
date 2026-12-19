@@ -2,7 +2,7 @@
 // and one action: Start with Auto (Jev). Decision models are optional and live
 // on their own page, opened from the link at the bottom.
 import { el, errorText, host, onContext, segmented, SERVICE, settingRow, toggle, whenIdle, type PageLocale } from './common.ts';
-import { conductorSection, loadConductor } from './conductorSection.ts';
+import { conductorSection, loadConductor, orchestratorsUnavailable } from './conductorSection.ts';
 
 type Level = 'strict' | 'basic' | 'off';
 interface State {
@@ -143,7 +143,7 @@ function startAuto(): void {
 
 /** One action: the task, the folder (the open cards' folders offered), and on a server only when servers are on. */
 function startCard(): HTMLElement | null {
-  if (!entry) return null;
+  if (!entry || orchestratorsUnavailable()) return null;
   const task = el('textarea', { className: 'input', name: 'autoTask', rows: 3, maxLength: 2000, placeholder: t.start.taskPlaceholder, value: draft.task });
   task.addEventListener('input', () => { draft.task = task.value; });
   const folders = el('datalist', { id: 'auto-folders' }, ...entry.folders.map(folder => el('option', { value: folder })));

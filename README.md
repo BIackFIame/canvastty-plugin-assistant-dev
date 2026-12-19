@@ -1,8 +1,12 @@
 # CanvasTTY Assistant
 
-> **Development build.** For regular installation, use the [main repository](https://github.com/BIackFIame/canvastty-plugin-assistant).
+**Install in [CanvasTTY 2.0.0](https://github.com/howdeploy/CanvasTTY/releases/tag/v2.0.0)** · Plugin 0.2.1 · API v2
 
-> **Requires CanvasTTY 1.8 or later** (plugin API v2: plugin services, launch contributors, decision hooks with the `profile`/`canAsk` fields, plugin tools, session events, card badges and actions). It uses only host APIs CanvasTTY has; nothing in the core is specific to this plugin. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
+In **Settings → Plugins**, paste `https://github.com/BIackFIame/canvastty-plugin-assistant-dev` and choose **Inspect**. Review the permissions before installing. To start the service, review its native code separately under **Settings → Agents → Extension native code**.
+
+**Development build.** This shares the [main package](https://github.com/BIackFIame/canvastty-plugin-assistant) ID. Install only one variant. This package exposes 14 tools. Main agent, plugin-started orchestrators, shared account data, usage reads and scoped launch policies require a custom host. Start orchestrators manually.
+
+Some features below require a custom host. The [source template](scripts/experimental.json) preserves these declarations. For local testing, `npm run build -- --experimental` overwrites the manifest for that host. Run `npm run build` to restore the 2.0 package before publishing.
 
 [English](README.md) · [Русский](README.ru.md)
 
@@ -235,7 +239,7 @@ Choose the role and **Model: Auto (Jev)** in the launcher; Jev decides the rest 
   - **Start with Auto (Jev)** (the Assistant's settings page, one action): write the task and the project folder; Jev reads the task and code chooses where an orchestrator runs: the CLI, your declared subscription or coding plan a model account or an Accounts pool (as Accounts shares them once you allow it; else the ones an orchestrator's `list_routes` showed in the last day), among the CLIs CanvasTTY lists as installed, the model and effort, and with "On one of your servers" (only when servers are on) a server with room, on its own sign-in. The Assistant starts it, marked "Started by" the Assistant, bound to that decision once, with the plan's child count, and types the task and the plan as its first prompt. It needs your **May start orchestrators** for the Assistant (Settings, under Extension native code). Without it, or on a CanvasTTY that cannot start plugin orchestrators, nothing starts and the page says how: start an orchestrator yourself with Model: Auto (Jev). Never an OpenRouter route.
 - Not yet (CanvasTTY changes): subagents on servers, choosing the CLI of a card you start yourself.
 
-## Main agent («Главный агент»)
+## Main agent («Главный агент») (custom host only)
 
 One card you talk to; it hands work to your projects (conductor design, Phase 0, plugins only).
 
@@ -342,3 +346,9 @@ npm test
 ```
 
 After editing source files or either README, run `npm install`, then `npm run build` and repeat `npm test`. The build refreshes file sizes and SHA-256 digests in the [manifest](canvastty.plugin.json).
+
+To run integration checks, point to a local CanvasTTY checkout at tag `v2.0.0`.
+
+```sh
+CANVASTTY_REPO=/path/to/CanvasTTY npm test
+```
